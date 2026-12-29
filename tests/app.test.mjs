@@ -582,3 +582,15 @@ test('a doctored backup cannot carry markup into the page', () => {
   assert.ok(!/[<>]/.test(o.goal.name));
   assert.ok(!/[<>"']/.test(app.safeName('<img src=x onerror=alert(1)>')));
 });
+
+test('every picture and script the page asks for exists, and is copied when the site is published', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const at = p => new URL('../' + p, import.meta.url);
+  const page = readFileSync(at('src/spend-map.html'), 'utf8') + readFileSync(at('logo3d/logo.js'), 'utf8');
+  const used = new Set([...page.matchAll(/\b((?:cat|logo3d)\/[\w-]+\.(?:webp|js))\b/g)].map(m => m[1]));
+  for (const mood of ['nosy','grumpy','happy','sad','supportive','youcan','stop','cheer','broke','bite','treat','intrigued']) used.add(`cat/${mood}.webp`);
+  assert.ok(used.size > 15);
+  for (const f of [...used, 'favicon.png']) assert.ok(existsSync(at(f)), `${f} is missing`);
+  const publish = readFileSync(at('.github/workflows/pages.yml'), 'utf8');
+  for (const f of ['favicon.png', 'cp -r cat logo3d']) assert.ok(publish.includes(f), `pages.yml does not copy ${f}`);
+});

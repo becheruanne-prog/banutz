@@ -98,3 +98,12 @@ Nicio linie de cod nu a fost scrisă de mână. Fiecare pas a fost o conversați
 68. „Iată review-ul lui Cristian: securitate, cifre greșite, date care se pierd, UX. Rezolvă-le.”
 69. „Testează și retestează tot drumul: încarc extrasul, primesc pe loc raportul despre cum cheltui și ce tip de comportament am, îl pot exporta, iar cine vrea pe termen lung poate trece la Premium.”
 70. „Hai să punem deja în aplicație o versiune Premium.”
+
+## 8. Pisica tuxedo și raportul pe care îl atingi
+
+71. „Verifică logo-ul: fă-l mai stilat, mai 3D și animat, legat de stările emoționale.”
+72. „Fă-l pe Banutz o pisică tuxedo cu cap realist și un nas mare, exagerat.”
+73. „Banutz e o pisică băgăcioasă: «Ce faaaci?» Intrigată, mereu gata să muște și să zgârie, dar primește și recompense. Să poată fi mângâiată.”
+74. „Integrează-le în site și fă o retușare completă, după skill-ul de design Apple.”
+75. „Pentru trist: pisica udă, în ploaie.”
+76. „Du designul la maximum și lucrează la interacțiunile cu raportul. Să fie atrăgător, dar nu aglomerat, și motivant, și pe desktop, și pe telefon.”
