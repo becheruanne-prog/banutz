@@ -11,7 +11,7 @@ const EXPORTS = [
   'parsePriceTag', 'tagMerchant', 'goalSteps', 'starSteps', 'guessGoalType', 'GOAL_TYPES', 'adjustTips', 'cleanBackup', 'safeName', 'shopText', 'moodForView', 'buddyLine', 'parseCSV', 'parseAmount', 'parseDate', 'rowsToTx', 'billFromText', 'merchantKey',
   'categorize', 'recurring', 'budgetCheck', 'monthsUntil', 'sampleData', 'setData',
   'dataStats', 'days', 'CATS', 'SAMPLE_FILES', 'goalPlan', 'findTransfers', 'recurringIncome', 'projectBalance', 'allRows', 'restoreBackup', 'backupObject',
-  'loadData', 'STORE', 'applyUserCats', 'setUserCats', 'futureValue', 'billCurrency', 'behaviourPatterns', 'sttwScore', 'sttwType', 'isUnsorted', 'crossedMilestones', 'savingsMoves',
+  'loadData', 'STORE', 'applyUserCats', 'setUserCats', 'futureValue', 'billCurrency', 'behaviourPatterns', 'sttwScore', 'sttwType', 'isUnsorted', 'crossedMilestones', 'savingsMoves', 'parseAsk',
 ];
 
 function fakeElement() {

@@ -1,6 +1,10 @@
 # build output (run: npm run build)
 dist/
 index.html
+/blog/
+sitemap.xml
+robots.txt
+llms.txt
 
 # local tool and OS clutter
 .DS_Store

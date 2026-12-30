@@ -39,11 +39,23 @@ export function csp(page) {
   ].join('; ');
 }
 
+/** What search engines and assistants read about the app. Every line is also said on the page or in privacy.html. */
+export const APP_FACTS = {'@context':'https://schema.org','@graph':[
+  {'@type':'Organization','@id':'https://banutz.ro/#org',name:'Banutz',url:'https://banutz.ro/',logo:'https://banutz.ro/icon-512.png',sameAs:['https://github.com/becheruanne-prog/banutz']},
+  {'@type':'WebSite','@id':'https://banutz.ro/#site',name:'Banutz',url:'https://banutz.ro/',publisher:{'@id':'https://banutz.ro/#org'},inLanguage:['en','ro']},
+  {'@type':'WebApplication','@id':'https://banutz.ro/#app',name:'Banutz',url:'https://banutz.ro/',applicationCategory:'FinanceApplication',operatingSystem:'Any (web browser)',browserRequirements:'Requires JavaScript',isAccessibleForFree:true,
+    description:'Free budgeting app for students in Romania. Add a bank statement and get a report: how you spend and what to change first. Everything stays on your device.',
+    offers:{'@type':'Offer',price:'0',priceCurrency:'RON'},audience:{'@type':'EducationalAudience',educationalRole:'student'},publisher:{'@id':'https://banutz.ro/#org'},
+    featureList:['Spending report from a CSV bank statement','Spending by category','Changes to try, in lei a month','Savings goal map','Price tag scanner','Works without an account']},
+]};
+
 export function standalone(page) {
   const end = page.indexOf('</style>') + '</style>'.length;
   return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
     `<meta http-equiv="Content-Security-Policy" content="${csp(page)}">\n` +
     '<meta name="description" content="Upload your bank statement and get your money report: how you spend and what to adjust. Free for students, and nothing leaves your phone.">\n' +
+    '<link rel="canonical" href="https://banutz.ro/">\n<link rel="alternate" type="text/plain" title="Guide for AI assistants" href="llms.txt">\n' +
+    `<script type="application/ld+json">${JSON.stringify(APP_FACTS)}</script>\n` +
     '<meta name="theme-color" content="#5B3DD6">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n' +
     '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Banutz">\n' +
     '<meta property="og:type" content="website">\n<meta property="og:url" content="https://banutz.ro/">\n<meta property="og:title" content="Banutz · Save to grow">\n' +

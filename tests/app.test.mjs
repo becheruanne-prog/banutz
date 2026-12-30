@@ -592,5 +592,30 @@ test('every picture and script the page asks for exists, and is copied when the 
   assert.ok(used.size > 15);
   for (const f of [...used, 'favicon.png']) assert.ok(existsSync(at(f)), `${f} is missing`);
   const publish = readFileSync(at('.github/workflows/pages.yml'), 'utf8');
-  for (const f of ['favicon.png', 'cp -r cat logo3d']) assert.ok(publish.includes(f), `pages.yml does not copy ${f}`);
+  for (const f of ['favicon.png', 'cp -r cat logo3d blog', 'robots.txt sitemap.xml llms.txt']) assert.ok(publish.includes(f), `pages.yml does not copy ${f}`);
+});
+
+test('assistant links: only clean, complete suggestions are accepted', () => {
+  assert.deepEqual(plain(app.parseAsk('#add?amount=25&note=Cafea+cu+Ana&cat=eat&date=2026-10-02')), {kind:'add', amount:25, note:'Cafea cu Ana', cat:'eat', date:'2026-10-02'});
+  assert.equal(app.parseAsk('#add?amount=12,50').amount, 12.5);
+  assert.equal(app.parseAsk('#add?amount=9&note=%3Cimg%20src%3Dx%20onerror%3D1%3E').note, 'img src=x onerror=1');
+  assert.equal(app.parseAsk('#add?amount=9&cat=__proto__').cat, null);
+  for (const bad of ['', '#home', '#add', '#add?amount=0', '#add?amount=-5', '#add?amount=abc', '#add?amount=99999999', '#delete?amount=5', '#goal?name=X']) assert.equal(app.parseAsk(bad), null, bad);
+  assert.deepEqual(plain(app.parseAsk('#goal?name=Laptop&amount=4500&date=2027-06')), {kind:'goal', amount:4500, name:'Laptop', date:'2027-06'});
+  assert.equal(app.parseAsk('#goal?name=Laptop&amount=4500&date=2027-13').date, null);
+});
+
+test('guides: every article is complete, sourced, and drafts never reach the site', async () => {
+  const { loadArticles, renderArticle, llms, toHtml } = await import('../scripts/blog-lib.mjs');
+  const all = loadArticles(true), live = loadArticles(false);
+  assert.ok(all.length >= 3);
+  assert.ok(live.every(a => a.status === 'published'));
+  for (const a of all) {
+    const html = renderArticle(a, all);
+    assert.ok(a.title.length <= 75, `${a.slug}: title is too long`); assert.ok(a.description.length <= 160, `${a.slug}: description is too long`);
+    assert.equal((html.match(/<h1>/g) || []).length, 1); assert.ok(!/\[\d+\]/.test(html), `${a.slug}: a source number was left unlinked`);
+    for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
+    for (const m of html.matchAll(/href="\/blog\/([\w-]+)\/"/g)) assert.ok(all.some(x => x.slug === m[1]), `${a.slug}: link to a missing guide ${m[1]}`);
+  }
+  assert.ok(!llms(live).includes('ciorn')); assert.equal(toHtml('<b>x</b>'), '<p>&lt;b&gt;x&lt;/b&gt;</p>');
 });

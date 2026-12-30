@@ -107,3 +107,8 @@ Nicio linie de cod nu a fost scrisă de mână. Fiecare pas a fost o conversați
 74. „Integrează-le în site și fă o retușare completă, după skill-ul de design Apple.”
 75. „Pentru trist: pisica udă, în ploaie.”
 76. „Du designul la maximum și lucrează la interacțiunile cu raportul. Să fie atrăgător, dar nu aglomerat, și motivant, și pe desktop, și pe telefon.”
+
+## 9. Ghiduri și asistenți AI
+
+77. „Du-l la maximum pentru asistenții AI, dar și pentru oameni. Avem nevoie și de o secțiune de blog, care să ajute la AEO, GEO și SEO.”
+78. „Nasul pisicii e puțin prea mare.”

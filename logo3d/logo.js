@@ -1,5 +1,5 @@
 /* The Banutz logo in 3D.
-   One coin takes the place of the first "a". Front: the stamped A with black cat ears. Back: Banutz, a nosy tuxedo cat with a very big nose, in nine feelings.
+   One coin takes the place of the first "a". Front: the stamped A with black cat ears. Back: Banutz, a nosy tuxedo cat with a big nose, in nine feelings.
    You can pet it, poke it and give it a treat: logo.pet(), logo.act('scratch'), logo.act('treat'), logo.act('bite').
    The head is a photo-real picture pushed into relief, so the nose sticks out, light moves over it, and it blinks and sniffs.
    Use: const logo = BanutzLogo(canvas, { path: 'cat/' }); await logo.ready; logo.mood('happy'); logo.side('A'); then logo.step(seconds) and logo.render() each frame.
@@ -71,17 +71,17 @@ window.BanutzLogo = function (canvas, opt = {}) {
   /* ---------- Banutz, on the back of the coin ---------- */
   /* where the nose and eyes sit in each picture (0 to 1, from the bottom left) */
   const PIC = {
-    nosy: { nose: [.5, .386], nw: .285, grow: .16, eyes: [.329, .531, .671, .53] }, intrigued: { nose: [.5, .413], nw: .22, eyes: [.34, .533, .655, .533] },
-    grumpy: { nose: [.501, .384], nw: .242, eyes: [.328, .522, .672, .522] }, happy: { nose: [.5, .428], nw: .234 }, cheer: { nose: [.5, .5], nw: .215 },
-    youcan: { nose: [.505, .388], nw: .232, eyes: [.333, .525, .67, .537] }, supportive: { nose: [.5, .385], nw: .236, eyes: [.328, .537, .67, .53] },
-    stop: { nose: [.5, .453], nw: .204, eyes: [.34, .572, .66, .572] }, broke: { nose: [.5, .432], nw: .226, eyes: [.3425, .5675, .6575, .5675] }, sad: { nose: [.5, .418], nw: .24, eyes: [.328, .56, .674, .558] },
-    bite: { nose: [.5, .485], nw: .219 }, treat: { nose: [.5, .475], nw: .235 }
+    nosy: { nose: [.503, .379], nw: .209, grow: .06, eyes: [.329, .531, .671, .53] }, intrigued: { nose: [.5, .413], nw: .22, eyes: [.34, .533, .655, .533] },
+    grumpy: { nose: [.503, .377], nw: .184, eyes: [.328, .522, .672, .522] }, happy: { nose: [.503, .423], nw: .192 }, cheer: { nose: [.501, .509], nw: .19 },
+    youcan: { nose: [.507, .383], nw: .188, eyes: [.333, .525, .67, .537] }, supportive: { nose: [.503, .379], nw: .187, eyes: [.328, .537, .67, .53] },
+    stop: { nose: [.5, .453], nw: .204, eyes: [.34, .572, .66, .572] }, broke: { nose: [.502, .429], nw: .196, eyes: [.3425, .5675, .6575, .5675] }, sad: { nose: [.503, .46], nw: .193, eyes: [.328, .56, .674, .558] },
+    bite: { nose: [.501, .49], nw: .202 }, treat: { nose: [.502, .483], nw: .198 }
   };
   const loader = new T.TextureLoader(), pics = {}, load = n => new Promise((ok, no) => loader.load((opt.path || '') + n + '.webp', t => { t.premultiplyAlpha = true; t.anisotropy = 8; pics[n] = t; ok(); }, undefined, no));
   /* the first face is enough to start; the others arrive after it, so a phone never waits for all of them */
   const first = opt.first || 'nosy', ready = Promise.all([first, 'blink'].map(load)).then(() => { fur.blinkMap.value = pics.blink; wear(st.mood, true); });
   const more = () => ready.then(() => Promise.all([...Object.keys(PIC), 'paw'].filter(n => !pics[n]).map(n => load(n).catch(() => {})))).then(() => { if (pics.paw) { paw.material.map = pics.paw; paw.material.needsUpdate = true; } });
-  const fur = { map: { value: null }, old: { value: null }, mixed: { value: 1 }, grow: { value: .3 }, blinkMap: { value: null }, nose: { value: new T.Vector2(.5, .4) }, noseR: { value: new T.Vector2(.12, .09) }, eyes: { value: new T.Vector4(.33, .52, .67, .52) }, blink: { value: 0 }, sniff: { value: 0 }, jaw: { value: 0 }, dull: { value: 0 }, fade: { value: 1 }, lamp: { value: new T.Vector3(-.45, .6, .66).normalize() } };
+  const fur = { map: { value: null }, old: { value: null }, mixed: { value: 1 }, grow: { value: .12 }, blinkMap: { value: null }, nose: { value: new T.Vector2(.5, .4) }, noseR: { value: new T.Vector2(.12, .09) }, eyes: { value: new T.Vector4(.33, .52, .67, .52) }, blink: { value: 0 }, sniff: { value: 0 }, jaw: { value: 0 }, dull: { value: 0 }, fade: { value: 1 }, lamp: { value: new T.Vector3(-.45, .6, .66).normalize() } };
   const face = group(spin); face.rotation.y = PI;
   const head = new T.Mesh(new T.PlaneGeometry(1, 1, 110, 110), new T.ShaderMaterial({
     uniforms: fur, transparent: true, premultipliedAlpha: true,
@@ -89,7 +89,7 @@ window.BanutzLogo = function (canvas, opt = {}) {
       uniform vec2 nose, noseR; uniform float sniff, jaw, grow; varying vec2 u; varying vec3 n0, n1, eye; varying float onNose;
       float H(vec2 p) {
         vec2 q = (p - vec2(.505, .46)) / vec2(.43, .4), m = (p - nose + vec2(0., .06)) / vec2(.22, .15), k = (p - nose) / noseR;
-        return .19 * pow(max(0., 1. - dot(q, q)), .62) + .07 * exp(-dot(m, m)) + (.17 + .05 * sniff) * exp(-pow(dot(k, k), 1.4));
+        return .19 * pow(max(0., 1. - dot(q, q)), .62) + .07 * exp(-dot(m, m)) + (.13 + .05 * sniff) * exp(-pow(dot(k, k), 1.4));
       }
       void main() {
         u = uv; vec2 k = (uv - nose) / noseR; onNose = exp(-pow(dot(k, k), 2.)); float w = exp(-dot(k, k) * .7), e = .006;
@@ -113,7 +113,7 @@ window.BanutzLogo = function (canvas, opt = {}) {
   let worn = null, was = null, fadeT = 1;
   const wear = (m, now) => { if (!pics[m] || m === worn) return; was = now ? PIC[m] : PIC[worn] || PIC[m]; fur.old.value = now || !worn ? pics[m] : pics[worn]; worn = m; fur.map.value = pics[m]; fadeT = now ? 1 : 0; };
   const blend = dt => {
-    if (!worn) return; fadeT = Math.min(1, fadeT + dt / .13); const k = fadeT * fadeT * (3 - 2 * fadeT), a = was, b = PIC[worn], g = p => p.grow === undefined ? .3 : p.grow; fur.mixed.value = k;
+    if (!worn) return; fadeT = Math.min(1, fadeT + dt / .13); const k = fadeT * fadeT * (3 - 2 * fadeT), a = was, b = PIC[worn], g = p => p.grow === undefined ? .12 : p.grow; fur.mixed.value = k;
     fur.nose.value.set(lerp(a.nose[0], b.nose[0], k), lerp(a.nose[1], b.nose[1], k)); const w = lerp(a.nw, b.nw, k); fur.noseR.value.set(w * .56, w * .43); fur.grow.value = lerp(g(a), g(b), k); if (b.eyes) fur.eyes.value.set(...b.eyes);
   };
 

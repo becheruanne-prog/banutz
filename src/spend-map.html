@@ -1,4 +1,4 @@
-<title>Banutz</title>
+<title>Banutz: where did your money go? Free budgeting app for students</title>
 <meta name="theme-color" content="#EEEEF2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101026" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -1172,6 +1172,7 @@ svg[data-pts]:has(.scrub) text[style*="font-weight:900"]{opacity:0}
   .flow div{grid-template-columns:4.8em 6em minmax(0,1fr)} .flow div b{order:-1} .flow div span:first-child{order:-2}
   .pie{max-width:256px} .ring-mid{inset:24%} .ring-mid span{max-width:9.5em} .view[data-view="spending"]{gap:12px} .plan .panel-head .label{margin-left:0}
 }
+.ask-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 18px;border-radius:var(--r1);background:var(--accent-soft)} .ask-bar[hidden]{display:none} .ask-bar p{flex:1 1 240px;margin:0;font-weight:800}
 @media (prefers-reduced-motion:reduce){.glide::before,.flow i,.meter .m-fill{transition:none} .mbars i,::view-transition-new(screen),::view-transition-old(screen){animation:none}}
 </style>
 
@@ -1373,6 +1374,7 @@ svg[data-pts]:has(.scrub) text[style*="font-weight:900"]{opacity:0}
 
     <!-- GOAL -->
     <section class="view" data-view="goal" hidden>
+      <div class="ask-bar" id="askBar" role="status" hidden><p id="askText"></p><button type="button" class="btn primary" id="askYes">Use this goal</button><button type="button" class="btn" id="askNo">No, thanks</button></div>
       <section class="panel goal-chat" id="goalChat" aria-label="Pick your goal">
         <div class="chat-row"><div class="cat chat-cat" id="chatCat" data-mood="supportive" aria-hidden="true"></div>
           <div class="chat-bubbles"><p class="bubble" id="chatHello"></p><p class="bubble small" id="chatHint"></p></div></div>
@@ -1524,7 +1526,7 @@ svg[data-pts]:has(.scrub) text[style*="font-weight:900"]{opacity:0}
     <div id="confetti" aria-hidden="true"></div>
     <div id="rain" aria-hidden="true"></div>
     <div class="beta-note" id="betaNote" role="note" hidden><span class="beta-pill">Beta</span><p><b>Banutz is in beta.</b> It is a student project we are building in the open, so some features are still on the way. What is here is free, runs on your phone, and is for learning, not financial advice.</p><button type="button" class="link" id="betaClose">Got it</button></div>
-    <footer><span class="beta-pill">Beta</span> <a href="privacy.html">Privacy · Confidențialitate</a> · Nothing you add leaves your device. Example data is invented: one student sharing an apartment, with a car and a pet, August to October 2026. Money comes from parents, a scholarship and part-time pay at different times. Categories are guessed from the shop name, so correct anything that looks wrong; Banutz remembers your choice.</footer>
+    <footer><span class="beta-pill">Beta</span> <a href="blog/" hreflang="ro">Ghiduri despre bani</a> · <a href="privacy.html">Privacy · Confidențialitate</a> · Nothing you add leaves your device. Example data is invented: one student sharing an apartment, with a car and a pet, August to October 2026. Money comes from parents, a scholarship and part-time pay at different times. Categories are guessed from the shop name, so correct anything that looks wrong; Banutz remembers your choice.</footer>
   </main>
     <article id="printReport" class="print-report" aria-hidden="true"></article>
     <div id="tour" class="tour" hidden><div class="tour-ring" id="tourRing"></div><div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle" tabindex="-1"><div class="tour-top"><span class="label" id="tourStep"></span></div><h2 id="tourTitle"></h2><p id="tourText"></p><div class="tour-btns"><button type="button" class="link" id="tourSkip">Skip the tour</button><span><button type="button" class="btn" id="tourBack">Back</button> <button type="button" class="btn primary" id="tourNext">Next</button></span></div></div></div>
@@ -3379,7 +3381,7 @@ function applyView(v, {section=null, restore=false, focus=false} = {}){
   document.querySelectorAll('.nav a').forEach(a=>{ if (a.dataset.v===v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   const h = document.getElementById('viewTitle');
   h.textContent = titleFor(v);
-  document.title = v === 'home' ? 'Banutz' : `${NAV_NAMES[v] || VIEWS[v]} · Banutz`;
+  document.title = v === 'home' ? 'Banutz: where did your money go? Free budgeting app for students' : `${NAV_NAMES[v] || VIEWS[v]} · Banutz`;
   document.getElementById('band').dataset.view = v;
   if (v === 'spending' && !isSample && !reportSeen){ reportSeen = true; try { localStorage.setItem('spendmap.report', '1'); } catch(e){} }
   document.getElementById('viewSub').textContent = SUBS[v] || '';
@@ -3845,6 +3847,7 @@ setTimeout(()=>{ if (!isSample) walkOn('nosy'); }, 12000 + Math.random()*20000);
 { const saved = loadData();
   if (saved){ files = saved.files || []; setData(saved.rows, !!saved.isSample, {save:false}); }
   else setData(sampleData(), true, {save:false}); }
+let ASK0 = null; try { ASK0 = parseAsk(location.hash); } catch(e){}   // read before the lines below tidy the address
 { const v0 = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
   try { history.replaceState({v: v0}, '', '#'+v0); } catch(e){}
   showView(v0); }
@@ -3992,4 +3995,51 @@ if (typeof MutationObserver !== 'undefined' && typeof ResizeObserver !== 'undefi
   let due = 0; const soon = ()=>{ if (!due) due = requestAnimationFrame(()=>{ due = 0; glide(); }); }, mo = new MutationObserver(soon), ro = new ResizeObserver(soon);
   document.querySelectorAll('.months,.seg,.jump,.nav').forEach(n=>{ mo.observe(n, {subtree:true, childList:true, attributes:true, attributeFilter:['aria-pressed','aria-current']}); ro.observe(n); });
 }
+
+/* ---------- assistants: they may suggest, the person confirms ----------
+   Two doors, same rule. (1) A link an assistant can write, for example
+     https://banutz.ro/#add?amount=25&note=Cafea&cat=eat      opens "Add a purchase", filled in, waiting for Save
+     https://banutz.ro/#goal?name=Laptop&amount=4500&date=2027-06   shows a suggestion with "Use this goal" and "No, thanks"
+   (2) Browser agents that support WebMCP get the same actions as tools. Everything after # stays in the browser.
+   No tool and no link ever returns the payments, balances or report of the person using the app. */
+function parseAsk(hash){
+  const m = /^#?(add|goal)\?(.+)$/.exec(String(hash || '')); if (!m) return null;
+  const q = {}; for (const part of m[2].slice(0, 600).split('&')){ const i = part.indexOf('='); if (i < 1) continue; try { q[part.slice(0,i)] = decodeURIComponent(part.slice(i+1).replace(/\+/g, ' ')); } catch(e){} }
+  const text = (v, n) => String(v == null ? '' : v).replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, n), amount = Math.round(parseFloat(String(q.amount || '').replace(',', '.'))*100)/100;
+  const ok = amount > 0 && amount <= 1000000;
+  if (m[1] === 'add') return ok ? {kind:'add', amount, note: text(q.note, 60), cat: CATS.some(c=>c.id === q.cat) ? q.cat : null, date: /^\d{4}-\d{2}-\d{2}$/.test(q.date || '') && q.date <= todayISO() ? q.date : todayISO()} : null;
+  return ok ? {kind:'goal', amount, name: text(q.name, 60) || 'My goal', date: /^\d{4}-(0[1-9]|1[0-2])$/.test(q.date || '') ? q.date : null} : null;
+}
+function showAsk(a){
+  if (!a) return false;
+  if (a.kind === 'add'){
+    openQuick(); document.getElementById('qAmount').value = a.amount; document.getElementById('qNote').value = a.note; document.getElementById('qDate').value = a.date;
+    if (a.cat){ qCat = a.cat; document.querySelectorAll('#qCats button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.cat === a.cat))); }
+    toast('Filled in for you. Check it, then save.'); return true;
+  }
+  const bar = document.getElementById('askBar'); navigate('goal');
+  document.getElementById('askText').textContent = `Suggested goal: ${a.name}, ${lei(a.amount)}${a.date ? ` by ${monthLabel(a.date)}` : ''}.`;
+  bar.hidden = false; document.getElementById('askYes').onclick = ()=>{ goal = {name:a.name, amount:a.amount, date: a.date || goal.date, saved: 0, type: guessGoalType(a.name), icon: null}; fillGoalForm(); readGoal(); bar.hidden = true; toast('Your goal is set.'); };
+  document.getElementById('askNo').onclick = ()=>{ bar.hidden = true; };
+  return true;
+}
+function readAsk(){ const a = parseAsk(location.hash); if (!a) return; try { history.replaceState({v: a.kind === 'goal' ? 'goal' : currentView}, '', a.kind === 'goal' ? '#goal' : '#'+currentView); } catch(e){} setTimeout(()=>showAsk(a), 350); }
+window.addEventListener('hashchange', readAsk);
+
+const AGENT_FACTS = {name:'Banutz', url:'https://banutz.ro', what:'A free budgeting web app for students in Romania. It reads a bank statement and writes a report: how you spend and what to change first.', price:'Free. No ads, no account.', privacy:'Statements, bills and photos are read in the browser and stay on the device. Nothing is uploaded.', reads:'CSV statements from Romanian banks and Revolut, PDF bills, a photo of a price tag.', currency:'RON (lei)', language:'App in English, guides in Romanian.', advice:'Education, not financial advice.', guides:'https://banutz.ro/blog/', forAgents:'https://banutz.ro/llms.txt'};
+(function agentTools(){
+  const mc = typeof document === 'object' && document.modelContext; if (!mc || typeof mc.registerTool !== 'function') return;
+  const say = t => ({content:[{type:'text', text: t}]}), J = o => say(JSON.stringify(o));
+  const tools = [
+    {name:'about_banutz', description:'What Banutz is, what it costs, which files it reads and how it treats private data.', inputSchema:{type:'object', properties:{}}, annotations:{readOnlyHint:true}, execute: async ()=>J(AGENT_FACTS)},
+    {name:'open_screen', description:'Show one screen of the app to the person.', inputSchema:{type:'object', properties:{screen:{type:'string', enum:['home','spending','future','goal','invest'], description:'home: upload and overview. spending: the report. future: 5 and 10 years. goal: savings goal. invest: coming soon.'}}, required:['screen']}, execute: async ({screen})=>{ navigate(screen); return say(`The ${VIEWS[screen] || 'Home'} screen is open.`); }},
+    {name:'prepare_purchase', description:'Fill in the "Add a purchase" form. It is not saved: the person checks it and presses Save.', inputSchema:{type:'object', properties:{amount:{type:'number', description:'Amount in lei'}, note:{type:'string'}, category:{type:'string', enum: BASE_CATS.map(c=>c.id)}, date:{type:'string', description:'YYYY-MM-DD, today or earlier'}}, required:['amount']},
+      execute: async ({amount, note='', category='', date=''})=>{ const a = parseAsk(`#add?amount=${encodeURIComponent(amount)}&note=${encodeURIComponent(note)}&cat=${encodeURIComponent(category)}&date=${encodeURIComponent(date)}`); return say(showAsk(a) ? 'The form is filled in. The person has to press Save.' : 'The amount must be a number above 0.'); }},
+    {name:'suggest_goal', description:'Suggest a savings goal. It is only set if the person presses "Use this goal".', inputSchema:{type:'object', properties:{name:{type:'string'}, amount:{type:'number', description:'Cost in lei'}, by:{type:'string', description:'Month, YYYY-MM'}}, required:['name','amount']},
+      execute: async ({name, amount, by=''})=>{ const a = parseAsk(`#goal?name=${encodeURIComponent(name)}&amount=${encodeURIComponent(amount)}&date=${encodeURIComponent(by)}`); return say(showAsk(a) ? 'The suggestion is on screen. The person decides.' : 'The amount must be a number above 0.'); }},
+    {name:'private_data', description:'Read this before asking for the payments, balance or report of the person.', inputSchema:{type:'object', properties:{}}, annotations:{readOnlyHint:true}, execute: async ()=>say('Banutz does not give personal money data to tools. The person can download the report as a PDF and choose to share it.')},
+  ];
+  for (const t of tools) try { Promise.resolve(mc.registerTool(t)).catch(()=>{}); } catch(e){}
+})();
+if (ASK0) setTimeout(()=>showAsk(ASK0), 700);
 </script>
